@@ -60,7 +60,7 @@ class X88MemoryCapabilityAdapterTest {
         val plane = X88ControlPlane(setOf(X88Capability.LOCAL_MEMORY))
         val route = plane.route(
             X88Task(X88TaskKind.MEMORY, "remember this"),
-            de.snowworks.ariana.neuro.ResonanceState(),
+            de.snowworks.ariana.neuro.ResonanceState(0.0, 0.0, 0.0, 0.0),
         )
 
         assertEquals(X88Capability.LOCAL_MEMORY, route.capability)

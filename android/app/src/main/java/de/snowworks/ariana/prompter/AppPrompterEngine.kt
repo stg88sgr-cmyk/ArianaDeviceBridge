@@ -37,12 +37,31 @@ object AppPrompterEngine {
         if (lowerPrompt.contains("einstellung")) {
             files["screens/settings.html"] = screenHtml(spec.appName, "Einstellungen", "App-Einstellungen.")
         }
+        val screenLinks = files.keys
+            .filter { it.startsWith("screens/") }
+            .joinToString("\n") { path ->
+                val label = when (path) {
+                    "screens/home.html" -> "Startseite"
+                    "screens/notes.html" -> "Notizen"
+                    "screens/settings.html" -> "Einstellungen"
+                    else -> path
+                }
+                """<li><a href="$path" style="color:#00cfff">$label</a></li>"""
+            }
+        if (screenLinks.isNotEmpty()) {
+            val nav = "<nav><ul>\n$screenLinks\n</ul></nav>"
+            files["index.html"] = spec.html.replace("</main>", "$nav\n              </main>")
+        }
         return GeneratedAppProject(spec, files)
+    }
 
     fun generate(prompt: String): AppProjectSpec {
         val cleanPrompt = prompt.trim()
         val appName = namePatterns.firstNotNullOfOrNull { pattern ->
             pattern.find(cleanPrompt)?.groupValues?.getOrNull(1)?.trim()
+                ?.substringBefore(" mit ", missingDelimiterValue = "")
+                ?.ifBlank { pattern.find(cleanPrompt)?.groupValues?.getOrNull(1)?.trim().orEmpty() }
+                ?.trim()
         }?.takeIf { it.isNotBlank() } ?: "Snowworks App"
 
         val features = listOf("Startseite", "Notizen speichern", "Dunkles Design")
@@ -51,7 +70,7 @@ object AppPrompterEngine {
                     when (feature) {
                         "Startseite" -> cleanPrompt.contains("startseite", ignoreCase = true)
                         "Notizen speichern" -> cleanPrompt.contains("notizen", ignoreCase = true)
-                        "Dunkles Design" -> cleanPrompt.contains("dunkel", ignoreCase = true)
+                        "Dunkles Design" -> cleanPrompt.contains("dunkl", ignoreCase = true)
                         else -> false
                     }
             }.ifEmpty { listOf("Startseite") }
@@ -113,7 +132,7 @@ object AppPrompterEngine {
     }
 
 
-    private fun screenHtml(appName: String, title: String, body: String): String {\n        val safeName = escapeHtml(appName)\n        return """<!doctype html>\n<html lang="de">\n<head>\n  <meta charset="utf-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1">\n  <title>$safeName · ${escapeHtml(title)}</title>\n</head>\n<body style="margin:0;background:#120207;color:#fff;font-family:system-ui,sans-serif">\n  <main style="max-width:720px;margin:auto;padding:32px 20px">\n    <nav><a href="../index.html" style="color:#00cfff">← $safeName</a></nav>\n    <section style="margin-top:24px;border:1px solid #990421;border-radius:20px;padding:24px">\n      <h1>${escapeHtml(title)}</h1>\n      <p>${escapeHtml(body)}</p>\n    </section>\n  </main>\n</body>\n</html>"""\n    }\n\n    private fun escapeJson(value: String): String = value.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n")
+    private fun escapeJson(value: String): String = value.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n")
 
     private fun escapeHtml(value: String): String =
         value.replace("&", "&amp;")
