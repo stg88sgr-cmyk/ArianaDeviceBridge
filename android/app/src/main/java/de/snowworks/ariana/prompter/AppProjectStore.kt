@@ -13,8 +13,7 @@ class AppProjectStore(context: Context) {
         dir.mkdirs()
         File(dir, "prompt.txt").writeText(spec.originalPrompt, Charsets.UTF_8)
         File(dir, "app-preview.html").writeText(spec.html, Charsets.UTF_8)
-        File(dir, "features.txt").writeText(spec.features.joinToString("
-"), Charsets.UTF_8)
+        File(dir, "features.txt").writeText(spec.features.joinToString("\n"), Charsets.UTF_8)
         return dir
     }
 

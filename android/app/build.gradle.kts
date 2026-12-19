@@ -98,4 +98,5 @@ dependencies {
     implementation("com.google.mediapipe:tasks-genai:0.10.24")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     testImplementation("junit:junit:4.13.2")
+    testImplementation("org.jetbrains.kotlin:kotlin-test-junit:2.0.21")
 }
